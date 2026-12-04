@@ -89,10 +89,21 @@ extension HTTPError {
 
     /// The server answered that this request is wrong (a bad key, a taken token, a conflict). Sending it
     /// again cannot succeed. Timeouts, "too many requests", server errors and a missing network are not
-    /// final: the request is worth repeating.
+    /// final: the request is worth repeating. A request the SDK refuses to send itself, because the
+    /// server already refused the key or there is no server address, is final as well: nothing changes
+    /// that before the app restarts, so repeating it only floods the log.
     var isFinal: Bool {
-        guard case let .backend(_, _, statusCode, _, _, _) = self else { return false }
-        return (400 ..< 500).contains(statusCode) && statusCode != 408 && statusCode != 429
+        switch self {
+        case let .backend(_, _, statusCode, _, _, _):
+            return (400 ..< 500).contains(statusCode) && statusCode != 408 && statusCode != 429
+        case let .perform(_, _, error):
+            switch error as? BackendUnavailableError {
+            case .unauthorized, .blockedUntil(nil): return true
+            default: return false
+            }
+        default:
+            return false
+        }
     }
 
     var isCancelled: Bool {

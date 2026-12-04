@@ -36,7 +36,8 @@ extension Backend.MainExecutor {
                 return response.body.value
             } catch {
                 guard attempt < maxRetries,
-                      !error.isCancelled
+                      !error.isCancelled,
+                      !error.isFinal
                 else {
                     throw error
                 }

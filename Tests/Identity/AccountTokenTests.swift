@@ -52,5 +52,15 @@ import Testing
         let offline = HTTPError.network(HTTPEndpoint(method: .post, path: "/x"), XeeError.Source(), metrics: nil, error: URLError(.notConnectedToInternet))
         #expect(!offline.isFinal)
     }
+
+    @Test func aRequestBlockedAfterTheKeyWasRefusedIsFinal() {
+        let endpoint = HTTPEndpoint(method: .post, path: "/x")
+        let unauthorized = HTTPError.perform(endpoint, XeeError.Source(), error: BackendUnavailableError.unauthorized)
+        let noServer = HTTPError.perform(endpoint, XeeError.Source(), error: BackendUnavailableError.blockedUntil(nil))
+        let later = HTTPError.perform(endpoint, XeeError.Source(), error: BackendUnavailableError.blockedUntil(Date().addingTimeInterval(60)))
+        #expect(unauthorized.isFinal)
+        #expect(noServer.isFinal)
+        #expect(!later.isFinal)
+    }
 }
 #endif
