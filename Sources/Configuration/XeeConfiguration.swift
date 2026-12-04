@@ -12,6 +12,7 @@ public struct XeeConfiguration: Sendable {
         observerMode: false,
         idfaCollectionDisabled: false,
         ipAddressCollectionDisabled: false,
+        clipboardAttribution: false,
         transactionFinishBehavior: TransactionFinishBehavior.default,
         clearDataOnBackup: false
     )
@@ -22,6 +23,7 @@ public struct XeeConfiguration: Sendable {
     let observerMode: Bool
     let idfaCollectionDisabled: Bool
     let ipAddressCollectionDisabled: Bool
+    let clipboardAttribution: Bool
     let callbackDispatchQueue: DispatchQueue?
     let backend: Backend.Configuration
     let logLevel: XeeLog.Level?

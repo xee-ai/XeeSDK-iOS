@@ -15,6 +15,7 @@ extension XeeConfiguration.Builder: Decodable {
         case observerMode = "observer_mode"
         case idfaCollectionDisabled = "apple_idfa_collection_disabled"
         case ipAddressCollectionDisabled = "ip_address_collection_disabled"
+        case clipboardAttribution = "clipboard_attribution"
         case clearDataOnBackup = "clear_data_on_backup"
         case backendProxyHost = "backend_proxy_host"
         case backendProxyPort = "backend_proxy_port"
@@ -56,6 +57,7 @@ extension XeeConfiguration.Builder: Decodable {
             observerMode: container.decodeIfPresent(Bool.self, forKey: .observerMode),
             idfaCollectionDisabled: container.decodeIfPresent(Bool.self, forKey: .idfaCollectionDisabled),
             ipAddressCollectionDisabled: container.decodeIfPresent(Bool.self, forKey: .ipAddressCollectionDisabled),
+            clipboardAttribution: container.decodeIfPresent(Bool.self, forKey: .clipboardAttribution),
             callbackDispatchQueue: nil,
             clearDataOnBackup: container.decodeIfPresent(Bool.self, forKey: .clearDataOnBackup),
             serverCluster: container.decodeIfPresent(XeeServerCluster.self, forKey: .serverCluster),

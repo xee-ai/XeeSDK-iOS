@@ -21,6 +21,7 @@ extension XeeConfiguration {
             observerMode: builder.observerMode ?? defaultValue.observerMode,
             idfaCollectionDisabled: builder.idfaCollectionDisabled ?? defaultValue.idfaCollectionDisabled,
             ipAddressCollectionDisabled: builder.ipAddressCollectionDisabled ?? defaultValue.ipAddressCollectionDisabled,
+            clipboardAttribution: builder.clipboardAttribution ?? defaultValue.clipboardAttribution,
             callbackDispatchQueue: builder.callbackDispatchQueue,
             backend: Backend.Configuration(
                 cluster: builder.serverCluster ?? .default,
@@ -45,6 +46,7 @@ extension XeeConfiguration {
             observerMode: nil,
             idfaCollectionDisabled: nil,
             ipAddressCollectionDisabled: nil,
+            clipboardAttribution: nil,
             callbackDispatchQueue: nil,
             clearDataOnBackup: nil,
             serverCluster: nil,
@@ -66,6 +68,7 @@ public extension XeeConfiguration {
         public private(set) var observerMode: Bool?
         public private(set) var idfaCollectionDisabled: Bool?
         public private(set) var ipAddressCollectionDisabled: Bool?
+        public private(set) var clipboardAttribution: Bool?
         public private(set) var callbackDispatchQueue: DispatchQueue?
 
         public private(set) var clearDataOnBackup: Bool?
@@ -87,6 +90,7 @@ public extension XeeConfiguration {
             observerMode: Bool?,
             idfaCollectionDisabled: Bool?,
             ipAddressCollectionDisabled: Bool?,
+            clipboardAttribution: Bool?,
             callbackDispatchQueue: DispatchQueue?,
             clearDataOnBackup: Bool?,
             serverCluster: XeeServerCluster?,
@@ -103,6 +107,7 @@ public extension XeeConfiguration {
             self.observerMode = observerMode
             self.idfaCollectionDisabled = idfaCollectionDisabled
             self.ipAddressCollectionDisabled = ipAddressCollectionDisabled
+            self.clipboardAttribution = clipboardAttribution
             self.callbackDispatchQueue = callbackDispatchQueue
             self.clearDataOnBackup = clearDataOnBackup
             self.serverCluster = serverCluster ?? .default
@@ -158,6 +163,15 @@ public extension XeeConfiguration.Builder {
         return self
     }
     
+    /// - Parameter clipboardAttribution: Read the go.xee.ai link a Signals reply's page copied, once, on the first launch,
+    ///   so Xee knows which reply brought the install. iOS asks the person "Allow Paste" when a link is on the
+    ///   clipboard; nothing is read when there is none. Turn on "Clipboard handoff" in the dashboard's Signals setup too.
+    @discardableResult
+    func with(clipboardAttribution value: Bool) -> Self {
+        clipboardAttribution = value
+        return self
+    }
+
     @discardableResult
     func with(clearDataOnBackup value: Bool) -> Self {
         clearDataOnBackup = value

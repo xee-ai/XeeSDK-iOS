@@ -52,6 +52,7 @@ public extension Xee {
             "app_account_token": configuration.appAccountToken?.uuidString,
             "idfa_collection_disabled": configuration.idfaCollectionDisabled,
             "ip_address_collection_disabled": configuration.ipAddressCollectionDisabled,
+            "clipboard_attribution": configuration.clipboardAttribution,
             "clear_data_on_backup": configuration.clearDataOnBackup,
             "kids_mode_enabled": kidsModeEnabled,
         ]
@@ -78,6 +79,7 @@ public extension Xee {
             XeeConfiguration.callbackDispatchQueue = configuration.callbackDispatchQueue // TODO: Refactoring
             XeeConfiguration.idfaCollectionDisabled = configuration.idfaCollectionDisabled // TODO: Refactoring
             XeeConfiguration.ipAddressCollectionDisabled = configuration.ipAddressCollectionDisabled // TODO: Refactoring
+            XeeConfiguration.clipboardAttribution = configuration.clipboardAttribution
 
             let environment = await Environment.instance
 
