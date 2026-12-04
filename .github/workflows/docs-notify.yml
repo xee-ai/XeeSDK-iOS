@@ -37,7 +37,7 @@ jobs:
           {
             echo "### Docs check"
             echo
-            echo "This pull request changes declarations in the SDK. The docs (https://github.com/xee-ai/xee-skills, \`plugin/skills/xee-docs/docs/\`) may need to change with it."
+            echo "This pull request changes declarations in the SDK. The docs (https://github.com/xee-ai/skills, \`plugin/skills/xee-docs/docs/\`) may need to change with it."
             echo
             echo "- [ ] The doc samples in \`DocSnippets/\` still build and show the new API"
             echo "- [ ] Pages that describe changed behaviour (a default, a step, an error) are updated in xee-skills, or none are affected"
@@ -58,5 +58,5 @@ jobs:
           curl -fsS -X POST \
             -H "Authorization: Bearer $DOCS_REPO_TOKEN" \
             -H "Accept: application/vnd.github+json" \
-            https://api.github.com/repos/xee-ai/xee-skills/dispatches \
+            https://api.github.com/repos/xee-ai/skills/dispatches \
             -d '{"event_type":"sdk-changed"}'
