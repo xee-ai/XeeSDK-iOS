@@ -19,6 +19,12 @@ extension Environment {
         let locale: XeeLocale
         let installTime: Date
         let appLaunchCount: Int
+        /// The go.xee.ai link a Signals reply's page copied, when `clipboardAttribution` is on (ClipboardClick).
+        let xeeClick: String?
+        /// When the app landed on this device, and when this Apple Account first downloaded it: the server tells a
+        /// new install from a reinstall, and from an existing user's first launch after updating to Xee, with them.
+        let installedOnDevice: Date?
+        let firstDownloaded: Date?
 
         enum CodingKeys: String, CodingKey {
             case bundleId = "bundle_id"
@@ -35,6 +41,9 @@ extension Environment {
             case time = "client_time"
             case locale
             case installTime = "install_time"
+            case xeeClick = "xee_click"
+            case installedOnDevice = "app_installed_at"
+            case firstDownloaded = "first_download_at"
         }
 
         @XeeActor
@@ -59,6 +68,9 @@ extension Environment {
             self.locale = System.locale
             self.installTime = installTime
             self.appLaunchCount = appLaunchCount
+            self.xeeClick = await ClipboardClick.link()
+            self.installedOnDevice = Application.installedOnDevice
+            self.firstDownloaded = await Application.firstDownloaded
         }
 
         func encode(to encoder: any Encoder) throws {
@@ -79,6 +91,13 @@ extension Environment {
             try container.encode(Int(Date().timeIntervalSince1970), forKey: .time)
             try container.encode(locale.normalizedIdentifier, forKey: .locale)
             try container.encode(Int(installTime.timeIntervalSince1970), forKey: .installTime)
+            try container.encodeIfPresent(xeeClick, forKey: .xeeClick)
+            if let installedOnDevice {
+                try container.encode(Int(installedOnDevice.timeIntervalSince1970), forKey: .installedOnDevice)
+            }
+            if let firstDownloaded {
+                try container.encode(Int(firstDownloaded.timeIntervalSince1970), forKey: .firstDownloaded)
+            }
         }
     }
 }
