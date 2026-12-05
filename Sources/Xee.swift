@@ -123,6 +123,7 @@ public final class Xee {
         _ appAccountToken: UUID?
     ) -> Task<ProfileManager, Error> {
         Task.detached(priority: .userInitiated) { @XeeActor @Sendable () async throws -> ProfileManager in
+            var failures = 0
             while !Task.isCancelled {
                 let analyticsDisabled = (try? self.profileStorage.externalAnalyticsDisabled(for: newUserId)) ?? false
                 let meta = await Environment.Meta(includedAnalyticIds: !analyticsDisabled)
@@ -162,16 +163,27 @@ public final class Xee {
 
                 case let .failure(error):
                     // A refusal that cannot change (wrong key, taken token) ends here with the server's
-                    // answer. Anything else (offline, timeout, server error) is tried again.
+                    // answer. Anything else (offline, timeout, server error) is tried again, a little later
+                    // each time, so an offline first launch or a server outage is not hit in a tight loop.
                     if let http = error as? HTTPError, http.isFinal {
                         throw http.asXeeError
                     }
-                    try? await Task.sleep(duration: .milliseconds(100))
+                    failures += 1
+                    let wait = Xee.profileCreateRetryDelay(afterFailures: failures, jitter: .random(in: 0 ... 1))
+                    try? await Task.sleep(seconds: wait)
                     continue
                 }
             }
             throw XeeError.profileWasChanged()
         }
+    }
+
+    /// The wait before the next try to create the profile: 1 s, doubling with each failure in a row, up to
+    /// 30 s, plus up to a quarter more (`jitter`, 0...1) so devices that failed together do not retry together.
+    nonisolated static func profileCreateRetryDelay(afterFailures failures: Int, jitter: Double) -> TimeInterval {
+        let maxDelay: TimeInterval = 30
+        let base = min(maxDelay, pow(2, Double(min(max(failures, 1), 16) - 1)))
+        return min(maxDelay, base + base * 0.25 * min(1, max(0, jitter)))
     }
 }
 

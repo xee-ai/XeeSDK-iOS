@@ -25,6 +25,8 @@ final class ProfileManager {
     var isTestUser: Bool { cachedProfile.value.isTestUser }
     var segmentId: String { cachedProfile.value.segmentId }
     var lastResponseHash: String? { cachedProfile.hash }
+    /// When the server last confirmed the profile in this launch; nil until it does.
+    var lastSyncedAt: Date? { syncedAt }
 
     @XeeActor
     init(
@@ -307,7 +309,7 @@ extension Xee {
         }
 
         guard forceSync || !syncedTransactionsHistory else { return }
-        try await transactionManager.syncTransactionHistory(for: userId)
+        try await transactionManager.syncTransactionHistory(for: userId, force: forceSync)
     }
 
     func profileWithOfflineAccessLevels(_ serverProfile: XeeProfile) async -> XeeProfile {

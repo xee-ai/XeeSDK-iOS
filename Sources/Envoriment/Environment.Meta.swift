@@ -14,7 +14,6 @@ extension Environment {
         let idfa: String?
         let ipV4Address: String?
         let storefront: XeeStorefront?
-        let webUserAgent: String?
         let environment: Environment
 
         @XeeActor
@@ -23,7 +22,6 @@ extension Environment {
             timezone = System.timezone
             ipV4Address = Device.ipV4Address
             storefront = await Environment.StoreKit.storefront
-            webUserAgent = await Device.webUserAgent
             environment = await Environment.instance
             if includedAnalyticIds {
                 idfv = await Device.idfv
@@ -41,7 +39,6 @@ extension Environment {
             case SDKVersion = "sdk_version"
             case appBuild = "app_build"
             case appVersion = "app_version"
-            case webUserAgent = "user_agent"
             case device
             case locale
             case sysVersion = "os"
@@ -57,7 +54,6 @@ extension Environment {
             try container.encode(Xee.SDKVersion, forKey: .SDKVersion)
             try container.encodeIfPresent(environment.application.build, forKey: .appBuild)
             try container.encodeIfPresent(environment.application.version, forKey: .appVersion)
-            try container.encodeIfPresent(webUserAgent, forKey: .webUserAgent)
             try container.encode(Device.model, forKey: .device)
             try container.encode(environment.system.version, forKey: .sysVersion)
             try container.encode(environment.system.name, forKey: .sysName)

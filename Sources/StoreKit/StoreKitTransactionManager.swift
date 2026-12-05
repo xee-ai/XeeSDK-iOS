@@ -8,7 +8,8 @@ import StoreKit
 
 protocol StoreKitTransactionManager: Actor, Sendable {
 
-    func syncTransactionHistory(for userId: XeeUserId) async throws(XeeError)
+    /// `force`: walk the device's purchase history again even when an earlier walk this launch found nothing.
+    func syncTransactionHistory(for userId: XeeUserId, force: Bool) async throws(XeeError)
     func syncUnfinishedTransactions()  async throws(XeeError)
 }
 

@@ -14,11 +14,15 @@ actor SK2TransactionManager {
     private let storage: PurchasePayloadStorage
 
     private var lastTransactionOriginalIdentifier: String?
+    /// A walk of the purchase history this launch found no transaction. New ones reach the SDK through
+    /// `Transaction.updates` or a purchase, so the walk is not repeated on every profile sync; a restore
+    /// repeats it.
+    private var historyFoundNothing = false
     private var verifiedCurrentEntitlementsCached: (value: [SK2Transaction], at: Date)?
 
     private static let cacheDuration: TimeInterval = 60 * 5
 
-    private var syncingTransactionsHistory: (task: XeeResultTask<Void>, userId: XeeUserId)?
+    private var syncingTransactionsHistory: (task: XeeResultTask<Void>, userId: XeeUserId, force: Bool)?
     private var syncingUnfinishedTransactions: XeeResultTask<Void>?
 
     init(
@@ -33,15 +37,15 @@ actor SK2TransactionManager {
         verifiedCurrentEntitlementsCached = nil
     }
 
-    fileprivate func getLastTransactionOriginalIdentifier() async -> String? {
-        if let cached = lastTransactionOriginalIdentifier {
-            return cached
-        } else if let id = await SK2TransactionManager.fetchLastVerifiedTransaction()?.unfOriginalIdentifier {
-            lastTransactionOriginalIdentifier = id
-            return id
-        } else {
+    fileprivate func getLastTransactionOriginalIdentifier(force: Bool) async -> String? {
+        if let cached = lastTransactionOriginalIdentifier { return cached }
+        if historyFoundNothing, !force { return nil }
+        guard let id = await SK2TransactionManager.fetchLastVerifiedTransaction()?.unfOriginalIdentifier else {
+            historyFoundNothing = true
             return nil
         }
+        lastTransactionOriginalIdentifier = id
+        return id
     }
 
     var hasUnfinishedTransactions: Bool {
@@ -64,17 +68,18 @@ actor SK2TransactionManager {
         return transactions
     }
 
-    func syncTransactionHistory(for userId: XeeUserId) async throws(XeeError) {
+    func syncTransactionHistory(for userId: XeeUserId, force: Bool) async throws(XeeError) {
         let task: XeeResultTask<Void>
-        if let syncing = syncingTransactionsHistory, userId.isEqualProfileId(syncing.userId) {
+        // A restore (`force`) does not share a sync that may skip the walk.
+        if let syncing = syncingTransactionsHistory, userId.isEqualProfileId(syncing.userId), syncing.force || !force {
             task = syncing.task
         } else {
             task = Task {
                 defer { syncingTransactionsHistory = nil }
                 guard let sdk = await Xee.optionalSDK else { return .failure(XeeError.notActivated()) }
-                return await sdk.sendLastTransactionOriginalId(manager: self, for: userId)
+                return await sdk.sendLastTransactionOriginalId(manager: self, for: userId, force: force)
             }
-            syncingTransactionsHistory = (task, userId)
+            syncingTransactionsHistory = (task, userId, force)
         }
         try await task.value.get()
     }
@@ -97,8 +102,8 @@ actor SK2TransactionManager {
 
 @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, visionOS 1.0, *)
 private extension Xee {
-    func sendLastTransactionOriginalId(manager: SK2TransactionManager, for userId: XeeUserId) async -> XeeResult<Void> {
-        guard let originalTransactionId = await manager.getLastTransactionOriginalIdentifier() else {
+    func sendLastTransactionOriginalId(manager: SK2TransactionManager, for userId: XeeUserId, force: Bool) async -> XeeResult<Void> {
+        guard let originalTransactionId = await manager.getLastTransactionOriginalIdentifier(force: force) else {
             return .success(())
         }
 

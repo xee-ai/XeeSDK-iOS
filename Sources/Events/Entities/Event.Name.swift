@@ -8,6 +8,8 @@ import Foundation
 
 extension Event {
     static var defaultBlackList: Set<String> { Set([Name.system.rawValue]) }
+    /// False: system events are on the blacklist, and nothing replaces it (the server has no net-config).
+    static let systemEventsAreSent = !defaultBlackList.contains(Name.system.rawValue)
     private enum Name: String, Sendable, Hashable {
         case appOpened = "app_opened"
         case paywallShowed = "paywall_showed"

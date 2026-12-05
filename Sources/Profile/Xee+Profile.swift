@@ -14,7 +14,7 @@ public extension Xee {
     /// if the server cannot be reached.
     ///
     /// The saved profile is refreshed by every purchase, restore and profile update, and by the SDK's
-    /// own sync about once a minute while the app is open. The SDK asks the server anyway on the first call
+    /// own sync when it is five minutes old while the app is in the foreground. The SDK asks the server anyway on the first call
     /// after launch, `identify` or `logout`, and when an access level it reports as active has reached its
     /// `expiresAt`. So a change made on the server (a refund, access turned off in the dashboard) can reach
     /// the app up to `maxAge` late; access never outlives its end date.

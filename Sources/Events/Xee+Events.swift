@@ -36,11 +36,15 @@ extension Xee {
         }
     }
 
+    /// Every SDK call and every request reports two system events. They are never sent, so this returns before
+    /// building one, which saves a detached task and two actor hops each.
     package nonisolated static func trackSystemEvent(
-        _ params: XeeSystemEventParameters,
+        _ makeParams: @autoclosure () -> XeeSystemEventParameters,
         for userId: XeeUserId? = nil,
         date: Date = Date()
     ) {
+        guard Event.systemEventsAreSent else { return }
+        let params = makeParams()
         Task.detached(priority: .utility) {
             try? await trackEvent(
                 .system(params),
