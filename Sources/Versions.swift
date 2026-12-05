@@ -7,7 +7,7 @@
 import Foundation
 
 extension Xee {
-    public nonisolated static let SDKVersion = "0.7.0"
+    public nonisolated static let SDKVersion = "0.7.1"
     /// Must equal `FALLBACK_FORMAT_VERSION` in the dashboard (`dashboard/lib/fallback.ts`), which writes the file.
     nonisolated static let fallbackFormatVersion = 10
     /// Stored on the device; changing it resets install tracking.
